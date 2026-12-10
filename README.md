@@ -6,9 +6,11 @@ A Claude skill that turns email receipts (REWE eBons, Shopify order confirmation
 
 ![Demo dashboard built from synthetic data](examples/screenshot.png)
 
+Open [`examples/demo_dashboard.html`](examples/demo_dashboard.html) in a browser to try it live (download the file first).
+
 ## Download
 
-Get **`build-dashboard-pro.skill`** (a zip file) from the [latest release](../../releases/latest).
+**[⬇ Download build-dashboard-pro.skill](https://github.com/jaikushwaha7/build-dashboard-pro/raw/main/dist/build-dashboard-pro.skill)** (a zip file, about 0.5 MB), or clone the repo; the skill folder is the repo itself.
 
 ## Install
 

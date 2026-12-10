@@ -1,0 +1,24 @@
+{
+  "title": "Grocery Spend Dashboard",
+  "start": "2026-01-01",
+  "end": "2026-12-10",
+  "eyebrow": "From email receipts · 1 Jan – 10 Dec 2026",
+  "headline_before": "Your grocery year:",
+  "headline_after": "at two stores",
+  "subtitle": "Every receipt in your inbox for the period, added up and broken down item by item.",
+  "caption_month": "Stacked by store. Corner Market is the weekly shop; Spice Bazaar is a monthly stock-up.",
+  "caption_scatter": "One dot per receipt. Spice Bazaar baskets are bigger but less frequent.",
+  "items_source": "Item lines come from the receipt attachments and order emails.",
+  "insight3": {"label": "Watch out", "big": "Prices up", "text": "Several Corner Market staples cost more in the second half of the year."},
+  "footer_html": "Sources: receipt emails from each store. This file is a demo built from synthetic data.",
+  "stores": [
+    {"name": "Corner Market", "short": "Corner", "color": "#ff5a5f"},
+    {"name": "Spice Bazaar", "short": "Bazaar", "color": "#ffb347"}
+  ],
+  "price_watch": [
+    ["Ghee 1kg", "Ghee 1 kg", "Spice Bazaar"],
+    ["FREE RANGE EGGS 10", "Eggs (10)", "Corner Market"],
+    ["Basmati Rice 5kg", "Basmati rice 5 kg", "Spice Bazaar"],
+    ["CHICKEN BREAST", "Chicken breast", "Corner Market"]
+  ]
+}

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="doc-title">Spend Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg:#0b0b12; --panel:#14141f; --panel-2:#1b1b29; --line:#262638;
+  --text:#f4f4f8; --muted:#9a9ab0; --faint:#5f5f78;
+  --rewe:#ff5a5f; --is:#ffb347; --accent:#8b7bff;
+  --radius:18px; --gap:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px 48px}
+
+/* ---------- HERO (event-site style) ---------- */
+.hero{position:relative;overflow:hidden;border-radius:0 0 32px 32px;margin:0 -24px 28px;padding:56px 48px 44px;
+  background:
+    radial-gradient(700px 380px at 12% 10%, rgba(255,90,95,.35), transparent 60%),
+    radial-gradient(640px 380px at 88% 20%, rgba(255,179,71,.30), transparent 60%),
+    radial-gradient(800px 420px at 50% 120%, rgba(139,123,255,.35), transparent 60%),
+    #0e0e18;}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 85%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 10px #3ddc97}
+.hero h1{font-size:clamp(34px,5.4vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:18px 0 10px;max-width:900px}
+.hero h1 .grad{background:linear-gradient(90deg,var(--rewe),var(--is));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:#c9c9da;font-size:17px;max-width:640px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:36px;margin-top:34px}
+.hero-stat .v{font-size:clamp(28px,3.6vw,44px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero-stat .l{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+
+/* ---------- FILTER BAR ---------- */
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:8px;background:linear-gradient(var(--bg) 70%,transparent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+.chip:hover{border-color:#3a3a55}
+.chip.on{background:var(--text);color:#0b0b12;border-color:var(--text)}
+.chip .sw{width:10px;height:10px;border-radius:50%}
+.range{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+.range select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+
+/* ---------- CARDS ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.kpi .v{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+.grid2b{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+.card h3{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.card .cap{font-size:13px;color:var(--muted);margin:2px 0 16px}
+.chart{position:relative;height:300px}
+.chart.sm{height:260px}
+
+.split{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+.split-row .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.split-row .top b{font-variant-numeric:tabular-nums}
+.track{height:12px;background:var(--panel-2);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .4s}
+.split-meta{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* ---------- TABLE ---------- */
+.tbl-wrap{max-height:440px;overflow:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+thead th:hover{color:var(--text)}
+tbody td{padding:10px 12px;border-bottom:1px solid #1d1d2b;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--panel-2)}
+td.num,th.num{text-align:right}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.tag .sw{width:8px;height:8px;border-radius:50%}
+a.mail{color:var(--muted);text-decoration:none;font-size:12px}
+a.mail:hover{color:var(--text)}
+
+
+/* ---------- ITEMS ---------- */
+.section-head{margin:38px 0 14px}
+.section-head .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,var(--rewe),var(--is));-webkit-background-clip:text;background-clip:text;color:transparent}
+.section-head h2{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.section-head p{color:var(--muted);font-size:15px;max-width:720px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.insight{position:relative;overflow:hidden}
+.insight .big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+.insight .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.insight p{font-size:14px;color:#c9c9da}
+.insight::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(var(--glow),transparent 70%);opacity:.35}
+.chart.tall{height:440px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1;min-width:200px;background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:14px}
+.tools .pill{font-size:13px;color:var(--muted)}
+.tools .pill b{color:var(--text)}
+.tools button.clear{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:12px}
+.bar-cell{display:flex;align-items:center;gap:8px;min-width:140px}
+.bar-cell .mini{height:8px;border-radius:999px}
+.watch{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.watch .card{padding:18px 20px;min-width:0}
+.grid2>*,.grid2b>*,.kpis>*,.insights>*{min-width:0}
+.watch .chg{font-size:13px;font-weight:700}
+.chg.up{color:#ff7b7f}.chg.down{color:#3ddc97}.chg.flat{color:var(--muted)}
+.watch .chart{height:110px;margin-top:8px}
+.muted-s{font-size:12px;color:var(--muted)}
+@media (max-width:900px){.insights,.watch{grid-template-columns:1fr 1fr}}
+
+footer{color:var(--faint);font-size:12px;margin-top:22px;line-height:1.7}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid2b{grid-template-columns:1fr}
+  .hero{padding:40px 24px 32px}
+}
+@media print{
+  body{background:#fff;color:#000}.bar{display:none}.card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span><span id="cfg-eyebrow"></span></span>
+    <h1><span id="cfg-h1a"></span><br><span class="grad" id="hero-total">€0</span> <span id="cfg-h1b"></span></h1>
+    <p class="sub" id="cfg-sub"></p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="v" id="h-trips">0</div><div class="l">Purchases</div></div>
+      <div class="hero-stat"><div class="v" id="h-month">€0</div><div class="l">Avg per month</div></div>
+      <div class="hero-stat"><div class="v" id="h-week">€0</div><div class="l">Avg per week</div></div>
+      <div class="hero-stat"><div class="v" id="h-items">0</div><div class="l">Products tracked</div></div>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="chips" id="store-chips"><button class="chip on" data-s="all">All stores</button></div>
+    <div class="range">
+      <label for="from">From</label><select id="from"></select>
+      <label for="to">to</label><select id="to"></select>
+    </div>
+  </div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="l">Total spent</div><div class="v" id="k-total">€0</div><div class="s" id="k-total-s"></div></div>
+    <div class="card kpi"><div class="l">Purchases</div><div class="v" id="k-n">0</div><div class="s" id="k-n-s"></div></div>
+    <div class="card kpi"><div class="l">Avg basket</div><div class="v" id="k-avg">€0</div><div class="s" id="k-avg-s"></div></div>
+    <div class="card kpi"><div class="l">Biggest single shop</div><div class="v" id="k-max">€0</div><div class="s" id="k-max-s"></div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h3>Monthly spend</h3>
+      <p class="cap" id="cfg-cap-month"></p>
+      <div class="chart"><canvas id="c-month"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Where the money goes</h3>
+      <p class="cap">Share of spend in the selected range</p>
+      <div class="split" id="split"></div>
+    </div>
+  </section>
+
+  <section class="grid2b">
+    <div class="card">
+      <h3>Every purchase</h3>
+      <p class="cap" id="cfg-cap-scatter"></p>
+      <div class="chart sm"><canvas id="c-scatter"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Running total</h3>
+      <p class="cap">Total spend so far over the year, by store</p>
+      <div class="chart sm"><canvas id="c-cum"></canvas></div>
+    </div>
+  </section>
+
+
+  <div class="section-head">
+    <div class="kicker">Item by item</div>
+    <h2>What's actually in the basket</h2>
+    <p>Every line from <b id="it-lines">0</b> receipt rows, covering <b id="it-distinct">0</b> different products, sorted into categories. <span id="cfg-items-src"></span></p>
+  </div>
+
+  <section class="insights">
+    <div class="card insight" style="--glow:var(--rewe)"><div class="l">Biggest category</div><div class="big" id="ins-cat">–</div><p id="ins-cat-s"></p></div>
+    <div class="card insight" style="--glow:var(--is)"><div class="l">Top product</div><div class="big" id="ins-top">–</div><p id="ins-top-s"></p></div>
+    <div class="card insight" style="--glow:var(--accent)"><div class="l" id="cfg-i3l"></div><div class="big" id="cfg-i3b"></div><p id="cfg-i3t"></p></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h3>Spend by category</h3>
+      <p class="cap">Split by store. Click a bar to filter the product list below.</p>
+      <div class="chart tall"><canvas id="c-cat"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Category mix by month</h3>
+      <p class="cap">Top 6 categories, share of each month's spend</p>
+      <div class="chart tall"><canvas id="c-catmonth"></canvas></div>
+    </div>
+  </section>
+
+  <div class="section-head" style="margin-top:22px">
+    <h2 style="font-size:22px">Price watch</h2>
+    <p>Shelf price per pack each time you bought a staple</p>
+  </div>
+  <section class="watch" id="watch"></section>
+
+  <section class="card" style="margin-bottom:var(--gap)">
+    <h3>Products</h3>
+    <p class="cap">Similar names are grouped together (e.g. all chicken breast fillets, all eggs). Click a column to sort.</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search products, e.g. paneer, milk, masala…">
+      <span class="pill" id="cat-pill"></span>
+      <button class="clear" id="cat-clear" style="display:none">Clear category ✕</button>
+    </div>
+    <div class="tbl-wrap"><table id="ptbl"></table></div>
+  </section>
+
+  <section class="card">
+    <h3>All receipts</h3>
+    <p class="cap" id="tbl-cap">Click a column to sort</p>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+  </section>
+
+  <footer id="cfg-footer"></footer>
+</div>
+
+<script>
+const DATA = [{"d": "2026-01-03", "s": "Corner Market", "a": 22.11, "disc": 0.0, "ref": "CM0103"}, {"d": "2026-01-03", "s": "Spice Bazaar", "a": 66.21, "disc": 0.0, "ref": "SB0103"}, {"d": "2026-01-11", "s": "Corner Market", "a": 24.03, "disc": 0.0, "ref": "CM0111"}, {"d": "2026-01-19", "s": "Corner Market", "a": 46.18, "disc": 0.0, "ref": "CM0119"}, {"d": "2026-01-27", "s": "Corner Market", "a": 15.63, "disc": 0.0, "ref": "CM0127"}, {"d": "2026-02-03", "s": "Corner Market", "a": 27.31, "disc": 0.0, "ref": "CM0203"}, {"d": "2026-02-03", "s": "Spice Bazaar", "a": 70.0, "disc": 0.0, "ref": "SB0203"}, {"d": "2026-02-09", "s": "Corner Market", "a": 18.52, "disc": 0.0, "ref": "CM0209"}, {"d": "2026-02-15", "s": "Corner Market", "a": 32.79, "disc": 0.0, "ref": "CM0215"}, {"d": "2026-02-23", "s": "Corner Market", "a": 35.08, "disc": 0.0, "ref": "CM0223"}, {"d": "2026-03-01", "s": "Corner Market", "a": 33.02, "disc": 0.0, "ref": "CM0301"}, {"d": "2026-03-01", "s": "Spice Bazaar", "a": 70.0, "disc": 0.0, "ref": "SB0301"}, {"d": "2026-03-07", "s": "Corner Market", "a": 16.84, "disc": 0.0, "ref": "CM0307"}, {"d": "2026-03-07", "s": "Spice Bazaar", "a": 42.03, "disc": 0.0, "ref": "SB0307"}, {"d": "2026-03-14", "s": "Corner Market", "a": 41.37, "disc": 0.0, "ref": "CM0314"}, {"d": "2026-03-21", "s": "Corner Market", "a": 27.63, "disc": 0.0, "ref": "CM0321"}, {"d": "2026-03-28", "s": "Corner Market", "a": 22.83, "disc": 0.0, "ref": "CM0328"}, {"d": "2026-04-03", "s": "Corner Market", "a": 24.99, "disc": 0.0, "ref": "CM0403"}, {"d": "2026-04-03", "s": "Spice Bazaar", "a": 48.63, "disc": 0.0, "ref": "SB0403"}, {"d": "2026-04-11", "s": "Corner Market", "a": 25.93, "disc": 0.0, "ref": "CM0411"}, {"d": "2026-04-19", "s": "Corner Market", "a": 24.79, "disc": 0.0, "ref": "CM0419"}, {"d": "2026-04-26", "s": "Corner Market", "a": 17.05, "disc": 0.0, "ref": "CM0426"}, {"d": "2026-05-02", "s": "Corner Market", "a": 19.72, "disc": 0.0, "ref": "CM0502"}, {"d": "2026-05-02", "s": "Spice Bazaar", "a": 70.0, "disc": 0.0, "ref": "SB0502"}, {"d": "2026-05-09", "s": "Corner Market", "a": 41.47, "disc": 0.0, "ref": "CM0509"}, {"d": "2026-05-15", "s": "Corner Market", "a": 31.9, "disc": 0.0, "ref": "CM0515"}, {"d": "2026-05-21", "s": "Corner Market", "a": 23.53, "disc": 0.0, "ref": "CM0521"}, {"d": "2026-05-27", "s": "Corner Market", "a": 12.54, "disc": 0.0, "ref": "CM0527"}, {"d": "2026-06-02", "s": "Corner Market", "a": 27.7, "disc": 0.0, "ref": "CM0602"}, {"d": "2026-06-02", "s": "Spice Bazaar", "a": 70.0, "disc": 0.0, "ref": "SB0602"}, {"d": "2026-06-09", "s": "Corner Market", "a": 16.44, "disc": 0.0, "ref": "CM0609"}, {"d": "2026-06-17", "s": "Corner Market", "a": 23.74, "disc": 0.0, "ref": "CM0617"}, {"d": "2026-06-25", "s": "Corner Market", "a": 17.03, "disc": 0.0, "ref": "CM0625"}, {"d": "2026-07-03", "s": "Corner Market", "a": 32.16, "disc": 0.0, "ref": "CM0703"}, {"d": "2026-07-03", "s": "Spice Bazaar", "a": 59.63, "disc": 0.0, "ref": "SB0703"}, {"d": "2026-07-11", "s": "Corner Market", "a": 40.7, "disc": 0.0, "ref": "CM0711"}, {"d": "2026-07-17", "s": "Corner Market", "a": 28.72, "disc": 0.0, "ref": "CM0717"}, {"d": "2026-07-25", "s": "Corner Market", "a": 31.26, "disc": 0.0, "ref": "CM0725"}, {"d": "2026-08-01", "s": "Corner Market", "a": 25.76, "disc": 0.0, "ref": "CM0801"}, {"d": "2026-08-01", "s": "Spice Bazaar", "a": 58.11, "disc": 0.0, "ref": "SB0801"}, {"d": "2026-08-07", "s": "Corner Market", "a": 39.11, "disc": 0.0, "ref": "CM0807"}, {"d": "2026-08-07", "s": "Spice Bazaar", "a": 51.62, "disc": 0.0, "ref": "SB0807"}, {"d": "2026-08-13", "s": "Corner Market", "a": 21.65, "disc": 0.0, "ref": "CM0813"}, {"d": "2026-08-19", "s": "Corner Market", "a": 23.03, "disc": 0.0, "ref": "CM0819"}, {"d": "2026-08-25", "s": "Corner Market", "a": 20.05, "disc": 0.0, "ref": "CM0825"}, {"d": "2026-08-31", "s": "Corner Market", "a": 11.22, "disc": 0.0, "ref": "CM0831"}, {"d": "2026-09-08", "s": "Corner Market", "a": 28.07, "disc": 0.0, "ref": "CM0908"}, {"d": "2026-09-14", "s": "Corner Market", "a": 20.17, "disc": 0.0, "ref": "CM0914"}, {"d": "2026-09-20", "s": "Corner Market", "a": 18.73, "disc": 0.0, "ref": "CM0920"}, {"d": "2026-09-27", "s": "Corner Market", "a": 13.62, "disc": 0.0, "ref": "CM0927"}, {"d": "2026-10-04", "s": "Corner Market", "a": 23.57, "disc": 0.0, "ref": "CM1004"}, {"d": "2026-10-04", "s": "Spice Bazaar", "a": 59.23, "disc": 0.0, "ref": "SB1004"}, {"d": "2026-10-10", "s": "Corner Market", "a": 42.52, "disc": 0.0, "ref": "CM1010"}, {"d": "2026-10-17", "s": "Corner Market", "a": 29.24, "disc": 0.0, "ref": "CM1017"}, {"d": "2026-10-23", "s": "Corner Market", "a": 29.04, "disc": 0.0, "ref": "CM1023"}, {"d": "2026-10-31", "s": "Corner Market", "a": 18.83, "disc": 0.0, "ref": "CM1031"}, {"d": "2026-11-06", "s": "Corner Market", "a": 14.43, "disc": 0.0, "ref": "CM1106"}, {"d": "2026-11-06", "s": "Spice Bazaar", "a": 67.51, "disc": 0.0, "ref": "SB1106"}, {"d": "2026-11-12", "s": "Corner Market", "a": 14.52, "disc": 0.0, "ref": "CM1112"}, {"d": "2026-11-20", "s": "Corner Market", "a": 28.6, "disc": 0.0, "ref": "CM1120"}, {"d": "2026-11-27", "s": "Corner Market", "a": 23.97, "disc": 0.0, "ref": "CM1127"}, {"d": "2026-12-03", "s": "Corner Market", "a": 12.58, "disc": 0.0, "ref": "CM1203"}, {"d": "2026-12-03", "s": "Spice Bazaar", "a": 53.62, "disc": 0.0, "ref": "SB1203"}];
+const ITEMS = {"cats":["Bakery & bread","Dairy, eggs & paneer","Drinks, tea & coffee","Frozen & ready meals","Fruit","Meat & poultry","Noodles & pasta","Rice, dal, flour & grains","Sauces, pickles, oils & spreads","Snacks, sweets & biscuits","Spices & masalas","Vegetables & herbs"],"fams":["Bananas","Basmati rice","Chai Tea 500g","Cheese","Chicken Breast","Coffee","Free Range Eggs 10","Fresh Coriander","Frozen parathas & kulcha","Garam Masala 100g","Ghee","Milk 3.5%","Orange Juice 1L","Paneer 1kg","Paprika","Pasta","Poha","Red Onions","Sev & namkeen","Sunflower Oil","Toast bread","Tomatoes","Toor Dal 1kg","Yoghurt"],"names":["BANANAS","Basmati Rice 5kg","CHEESE","CHICKEN BREAST","COFFEE","Chai Tea 500g","FREE RANGE EGGS 10","Fresh Coriander","Frozen Paratha","Garam Masala 100g","Ghee 1kg","MILK 3.5%","Namkeen Mix 200g","ORANGE JUICE 1L","PAPRIKA","PASTA","Paneer 1kg","Poha 1kg","RED ONIONS","SUNFLOWER OIL","TOAST BREAD","TOMATOES","Toor Dal 1kg","YOGHURT"],"rows":[["2026-01-03",0,4,5,1,6.49,6.49,3],["2026-01-03",0,20,0,1,1.59,1.59,20],["2026-01-03",0,14,11,2,3.98,1.99,14],["2026-01-03",0,11,1,1,1.09,1.09,11],["2026-01-03",0,6,1,2,5.58,2.79,6],["2026-01-03",0,19,8,1,2.49,2.49,19],["2026-01-03",0,23,1,1,0.89,0.89,23],["2026-01-03",1,1,7,1,15.49,15.49,1],["2026-01-03",1,10,1,1,17.49,17.49,10],["2026-01-03",1,16,7,1,4.49,4.49,17],["2026-01-03",1,9,10,1,2.49,2.49,9],["2026-01-03",1,22,7,1,3.99,3.99,22],["2026-01-03",1,13,1,1,11.89,11.89,16],["2026-01-03",1,2,2,1,6.49,6.49,5],["2026-01-03",1,18,9,1,1.89,1.89,12],["2026-01-03",1,7,11,1,1.99,1.99,7],["2026-01-11",0,19,8,1,2.49,2.49,19],["2026-01-11",0,14,11,1,1.99,1.99,14],["2026-01-11",0,4,5,1,6.49,6.49,3],["2026-01-11",0,6,1,2,5.58,2.79,6],["2026-01-11",0,23,1,2,1.78,0.89,23],["2026-01-11",0,21,11,2,4.4,2.2,21],["2026-01-11",0,0,4,1,1.3,1.3,0],["2026-01-19",0,21,11,1,2.2,2.2,21],["2026-01-19",0,6,1,1,2.79,2.79,6],["2026-01-19",0,23,1,1,0.89,0.89,23],["2026-01-19",0,17,11,2,2.98,1.49,18],["2026-01-19",0,19,8,1,2.49,2.49,19],["2026-01-19",0,12,2,1,2.99,2.99,13],["2026-01-19",0,0,4,1,1.3,1.3,0],["2026-01-19",0,5,2,2,13.98,6.99,4],["2026-01-19",0,3,1,1,2.49,2.49,2],["2026-01-19",0,4,5,2,12.98,6.49,3],["2026-01-19",0,11,1,1,1.09,1.09,11],["2026-01-27",0,14,11,1,1.99,1.99,14],["2026-01-27",0,23,1,1,0.89,0.89,23],["2026-01-27",0,3,1,1,2.49,2.49,2],["2026-01-27",0,12,2,1,2.99,2.99,13],["2026-01-27",0,17,11,1,1.49,1.49,18],["2026-01-27",0,20,0,2,3.18,1.59,20],["2026-01-27",0,0,4,2,2.6,1.3,0],["2026-02-03",0,19,8,2,4.98,2.49,19],["2026-02-03",0,17,11,1,1.49,1.49,18],["2026-02-03",0,4,5,1,6.49,6.49,3],["2026-02-03",0,20,0,1,1.59,1.59,20],["2026-02-03",0,3,1,1,2.49,2.49,2],["2026-02-03",0,15,6,1,1.29,1.29,15],["2026-02-03",0,14,11,1,1.99,1.99,14],["2026-02-03",0,5,2,1,6.99,6.99,4],["2026-02-03",1,16,7,1,4.49,4.49,17],["2026-02-03",1,1,7,1,15.49,15.49,1],["2026-02-03",1,18,9,1,1.89,1.89,12],["2026-02-03",1,7,11,1,1.99,1.99,7],["2026-02-03",1,8,3,1,3.79,3.79,8],["2026-02-03",1,9,10,1,2.49,2.49,9],["2026-02-03",1,10,1,1,17.49,17.49,10],["2026-02-03",1,22,7,1,3.99,3.99,22],["2026-02-03",1,13,1,1,11.89,11.89,16],["2026-02-03",1,2,2,1,6.49,6.49,5],["2026-02-09",0,14,11,1,1.99,1.99,14],["2026-02-09",0,20,0,1,1.59,1.59,20],["2026-02-09",0,11,1,1,1.09,1.09,11],["2026-02-09",0,21,11,1,2.2,2.2,21],["2026-02-09",0,6,1,1,2.79,2.79,6],["2026-02-09",0,3,1,2,4.98,2.49,2],["2026-02-09",0,12,2,1,2.99,2.99,13],["2026-02-09",0,23,1,1,0.89,0.89,23],["2026-02-15",0,12,2,2,5.98,2.99,13],["2026-02-15",0,3,1,1,2.49,2.49,2],["2026-02-15",0,15,6,1,1.29,1.29,15],["2026-02-15",0,5,2,1,6.99,6.99,4],["2026-02-15",0,17,11,1,1.49,1.49,18],["2026-02-15",0,6,1,1,2.79,2.79,6],["2026-02-15",0,4,5,1,6.49,6.49,3],["2026-02-15",0,11,1,1,1.09,1.09,11],["2026-02-15",0,0,4,1,1.3,1.3,0],["2026-02-15",0,14,11,1,1.99,1.99,14],["2026-02-15",0,23,1,1,0.89,0.89,23],["2026-02-23",0,15,6,1,1.29,1.29,15],["2026-02-23",0,3,1,2,4.98,2.49,2],["2026-02-23",0,21,11,1,2.2,2.2,21],["2026-02-23",0,5,2,1,6.99,6.99,4],["2026-02-23",0,20,0,1,1.59,1.59,20],["2026-02-23",0,14,11,1,1.99,1.99,14],["2026-02-23",0,19,8,1,2.49,2.49,19],["2026-02-23",0,17,11,2,2.98,1.49,18],["2026-02-23",0,12,2,1,2.99,2.99,13],["2026-02-23",0,4,5,1,6.49,6.49,3],["2026-02-23",0,11,1,1,1.09,1.09,11],["2026-03-01",0,15,6,2,2.58,1.29,15],["2026-03-01",0,5,2,1,6.99,6.99,4],["2026-03-01",0,21,11,1,2.2,2.2,21],["2026-03-01",0,12,2,1,2.99,2.99,13],["2026-03-01",0,4,5,2,12.98,6.49,3],["2026-03-01",0,20,0,1,1.59,1.59,20],["2026-03-01",0,0,4,2,2.6,1.3,0],["2026-03-01",0,11,1,1,1.09,1.09,11],["2026-03-01",1,13,1,1,11.89,11.89,16],["2026-03-01",1,1,7,1,15.49,15.49,1],["2026-03-01",1,2,2,1,6.49,6.49,5],["2026-03-01",1,7,11,1,1.99,1.99,7],["2026-03-01",1,8,3,1,3.79,3.79,8],["2026-03-01",1,18,9,1,1.89,1.89,12],["2026-03-01",1,22,7,1,3.99,3.99,22],["2026-03-01",1,10,1,1,17.49,17.49,10],["2026-03-01",1,9,10,1,2.49,2.49,9],["2026-03-01",1,16,7,1,4.49,4.49,17],["2026-03-07",0,21,11,2,4.4,2.2,21],["2026-03-07",0,17,11,1,1.49,1.49,18],["2026-03-07",0,19,8,1,2.49,2.49,19],["2026-03-07",0,3,1,2,4.98,2.49,2],["2026-03-07",0,23,1,1,0.89,0.89,23],["2026-03-07",0,0,4,1,1.3,1.3,0],["2026-03-07",0,15,6,1,1.29,1.29,15],["2026-03-07",1,13,1,1,11.89,11.89,16],["2026-03-07",1,16,7,1,4.49,4.49,17],["2026-03-07",1,18,9,1,1.89,1.89,12],["2026-03-07",1,9,10,1,2.49,2.49,9],["2026-03-07",1,8,3,1,3.79,3.79,8],["2026-03-07",1,1,7,1,15.49,15.49,1],["2026-03-07",1,7,11,1,1.99,1.99,7],["2026-03-14",0,19,8,1,2.49,2.49,19],["2026-03-14",0,3,1,2,4.98,2.49,2],["2026-03-14",0,15,6,1,1.29,1.29,15],["2026-03-14",0,12,2,1,2.99,2.99,13],["2026-03-14",0,6,1,2,5.58,2.79,6],["2026-03-14",0,5,2,2,13.98,6.99,4],["2026-03-14",0,11,1,1,1.09,1.09,11],["2026-03-14",0,23,1,1,0.89,0.89,23],["2026-03-14",0,20,0,1,1.59,1.59,20],["2026-03-14",0,4,5,1,6.49,6.49,3],["2026-03-21",0,0,4,1,1.3,1.3,0],["2026-03-21",0,6,1,1,2.79,2.79,6],["2026-03-21",0,14,11,1,1.99,1.99,14],["2026-03-21",0,21,11,1,2.2,2.2,21],["2026-03-21",0,20,0,1,1.59,1.59,20],["2026-03-21",0,15,6,1,1.29,1.29,15],["2026-03-21",0,5,2,2,13.98,6.99,4],["2026-03-21",0,3,1,1,2.49,2.49,2],["2026-03-28",0,20,0,1,1.59,1.59,20],["2026-03-28",0,0,4,2,2.6,1.3,0],["2026-03-28",0,3,1,1,2.49,2.49,2],["2026-03-28",0,21,11,1,2.2,2.2,21],["2026-03-28",0,15,6,1,1.29,1.29,15],["2026-03-28",0,23,1,1,0.89,0.89,23],["2026-03-28",0,6,1,1,2.79,2.79,6],["2026-03-28",0,19,8,1,2.49,2.49,19],["2026-03-28",0,4,5,1,6.49,6.49,3],["2026-04-03",0,20,0,1,1.59,1.59,20],["2026-04-03",0,14,11,1,1.99,1.99,14],["2026-04-03",0,17,11,1,1.49,1.49,18],["2026-04-03",0,3,1,1,2.49,2.49,2],["2026-04-03",0,4,5,1,6.49,6.49,3],["2026-04-03",0,19,8,1,2.49,2.49,19],["2026-04-03",0,12,2,1,2.99,2.99,13],["2026-04-03",0,0,4,1,1.3,1.3,0],["2026-04-03",0,23,1,2,1.78,0.89,23],["2026-04-03",0,11,1,1,1.09,1.09,11],["2026-04-03",0,15,6,1,1.29,1.29,15],["2026-04-03",1,22,7,1,3.99,3.99,22],["2026-04-03",1,13,1,1,11.89,11.89,16],["2026-04-03",1,9,10,1,2.49,2.49,9],["2026-04-03",1,1,7,1,15.49,15.49,1],["2026-04-03",1,16,7,1,4.49,4.49,17],["2026-04-03",1,8,3,1,3.79,3.79,8],["2026-04-03",1,2,2,1,6.49,6.49,5],["2026-04-11",0,19,8,1,2.49,2.49,19],["2026-04-11",0,15,6,1,1.29,1.29,15],["2026-04-11",0,21,11,1,2.2,2.2,21],["2026-04-11",0,17,11,1,1.49,1.49,18],["2026-04-11",0,12,2,1,2.99,2.99,13],["2026-04-11",0,3,1,1,2.49,2.49,2],["2026-04-11",0,4,5,2,12.98,6.49,3],["2026-04-19",0,20,0,1,1.59,1.59,20],["2026-04-19",0,19,8,1,2.49,2.49,19],["2026-04-19",0,17,11,1,1.49,1.49,18],["2026-04-19",0,21,11,1,2.2,2.2,21],["2026-04-19",0,14,11,2,3.98,1.99,14],["2026-04-19",0,0,4,1,1.3,1.3,0],["2026-04-19",0,23,1,1,0.89,0.89,23],["2026-04-19",0,3,1,1,2.49,2.49,2],["2026-04-19",0,15,6,2,2.58,1.29,15],["2026-04-19",0,6,1,1,2.79,2.79,6],["2026-04-19",0,12,2,1,2.99,2.99,13],["2026-04-26",0,0,4,2,2.6,1.3,0],["2026-04-26",0,4,5,1,6.49,6.49,3],["2026-04-26",0,11,1,1,1.09,1.09,11],["2026-04-26",0,3,1,1,2.49,2.49,2],["2026-04-26",0,20,0,1,1.59,1.59,20],["2026-04-26",0,6,1,1,2.79,2.79,6],["2026-05-02",0,23,1,2,1.78,0.89,23],["2026-05-02",0,19,8,2,4.98,2.49,19],["2026-05-02",0,4,5,1,6.49,6.49,3],["2026-05-02",0,14,11,2,3.98,1.99,14],["2026-05-02",0,3,1,1,2.49,2.49,2],["2026-05-02",1,16,7,1,4.49,4.49,17],["2026-05-02",1,1,7,1,15.49,15.49,1],["2026-05-02",1,10,1,1,17.49,17.49,10],["2026-05-02",1,2,2,1,6.49,6.49,5],["2026-05-02",1,7,11,1,1.99,1.99,7],["2026-05-02",1,8,3,1,3.79,3.79,8],["2026-05-02",1,22,7,1,3.99,3.99,22],["2026-05-02",1,13,1,1,11.89,11.89,16],["2026-05-02",1,18,9,1,1.89,1.89,12],["2026-05-02",1,9,10,1,2.49,2.49,9],["2026-05-09",0,12,2,1,2.99,2.99,13],["2026-05-09",0,19,8,1,2.49,2.49,19],["2026-05-09",0,11,1,1,1.09,1.09,11],["2026-05-09",0,14,11,2,3.98,1.99,14],["2026-05-09",0,5,2,1,6.99,6.99,4],["2026-05-09",0,15,6,1,1.29,1.29,15],["2026-05-09",0,21,11,1,2.2,2.2,21],["2026-05-09",0,3,1,2,4.98,2.49,2],["2026-05-09",0,4,5,2,12.98,6.49,3],["2026-05-09",0,23,1,1,0.89,0.89,23],["2026-05-09",0,20,0,1,1.59,1.59,20],["2026-05-15",0,17,11,2,2.98,1.49,18],["2026-05-15",0,14,11,1,1.99,1.99,14],["2026-05-15",0,5,2,1,6.99,6.99,4],["2026-05-15",0,3,1,2,4.98,2.49,2],["2026-05-15",0,23,1,1,0.89,0.89,23],["2026-05-15",0,4,5,2,12.98,6.49,3],["2026-05-15",0,11,1,1,1.09,1.09,11],["2026-05-21",0,11,1,1,1.09,1.09,11],["2026-05-21",0,17,11,1,1.49,1.49,18],["2026-05-21",0,12,2,1,2.99,2.99,13],["2026-05-21",0,6,1,1,2.79,2.79,6],["2026-05-21",0,19,8,1,2.49,2.49,19],["2026-05-21",0,5,2,1,6.99,6.99,4],["2026-05-21",0,15,6,1,1.29,1.29,15],["2026-05-21",0,21,11,2,4.4,2.2,21],["2026-05-27",0,12,2,1,2.99,2.99,13],["2026-05-27",0,14,11,2,3.98,1.99,14],["2026-05-27",0,3,1,1,2.49,2.49,2],["2026-05-27",0,20,0,1,1.59,1.59,20],["2026-05-27",0,17,11,1,1.49,1.49,18],["2026-06-02",0,11,1,1,1.09,1.09,11],["2026-06-02",0,5,2,1,6.99,6.99,4],["2026-06-02",0,17,11,1,1.49,1.49,18],["2026-06-02",0,15,6,1,1.29,1.29,15],["2026-06-02",0,0,4,1,1.3,1.3,0],["2026-06-02",0,6,1,1,2.79,2.79,6],["2026-06-02",0,20,0,1,1.59,1.59,20],["2026-06-02",0,21,11,1,2.2,2.2,21],["2026-06-02",0,14,11,2,3.98,1.99,14],["2026-06-02",0,3,1,2,4.98,2.49,2],["2026-06-02",1,2,2,1,6.49,6.49,5],["2026-06-02",1,10,1,1,17.49,17.49,10],["2026-06-02",1,22,7,1,3.99,3.99,22],["2026-06-02",1,1,7,1,15.49,15.49,1],["2026-06-02",1,8,3,1,3.79,3.79,8],["2026-06-02",1,16,7,1,4.49,4.49,17],["2026-06-02",1,9,10,1,2.49,2.49,9],["2026-06-02",1,13,1,1,11.89,11.89,16],["2026-06-02",1,7,11,1,1.99,1.99,7],["2026-06-02",1,18,9,1,1.89,1.89,12],["2026-06-09",0,19,8,1,2.49,2.49,19],["2026-06-09",0,4,5,1,6.49,6.49,3],["2026-06-09",0,15,6,1,1.29,1.29,15],["2026-06-09",0,12,2,1,2.99,2.99,13],["2026-06-09",0,20,0,2,3.18,1.59,20],["2026-06-17",0,6,1,2,5.58,2.79,6],["2026-06-17",0,21,11,2,4.4,2.2,21],["2026-06-17",0,19,8,1,2.49,2.49,19],["2026-06-17",0,12,2,1,2.99,2.99,13],["2026-06-17",0,5,2,1,6.99,6.99,4],["2026-06-17",0,15,6,1,1.29,1.29,15],["2026-06-25",0,11,1,1,1.09,1.09,11],["2026-06-25",0,5,2,1,6.99,6.99,4],["2026-06-25",0,20,0,2,3.18,1.59,20],["2026-06-25",0,15,6,1,1.29,1.29,15],["2026-06-25",0,14,11,1,1.99,1.99,14],["2026-06-25",0,19,8,1,2.49,2.49,19],["2026-07-03",0,20,0,2,3.08,1.54,20],["2026-07-03",0,17,11,2,3.2,1.6,18],["2026-07-03",0,11,1,2,2.35,1.18,11],["2026-07-03",0,4,5,1,6.85,6.85,3],["2026-07-03",0,5,2,1,6.9,6.9,4],["2026-07-03",0,3,1,1,2.67,2.67,2],["2026-07-03",0,12,2,2,5.86,2.93,13],["2026-07-03",0,15,6,1,1.25,1.25,15],["2026-07-03",1,10,1,1,17.49,17.49,10],["2026-07-03",1,1,7,1,15.49,15.49,1],["2026-07-03",1,9,10,1,2.49,2.49,9],["2026-07-03",1,22,7,1,3.99,3.99,22],["2026-07-03",1,8,3,1,3.79,3.79,8],["2026-07-03",1,13,1,1,11.89,11.89,16],["2026-07-03",1,16,7,1,4.49,4.49,17],["2026-07-11",0,6,1,1,2.87,2.87,6],["2026-07-11",0,3,1,2,4.98,2.49,2],["2026-07-11",0,15,6,1,1.34,1.34,15],["2026-07-11",0,17,11,1,1.52,1.52,18],["2026-07-11",0,19,8,1,2.57,2.57,19],["2026-07-11",0,21,11,1,2.37,2.37,21],["2026-07-11",0,20,0,1,1.55,1.55,20],["2026-07-11",0,4,5,1,6.65,6.65,3],["2026-07-11",0,5,2,2,13.69,6.84,4],["2026-07-11",0,14,11,1,2.08,2.08,14],["2026-07-11",0,11,1,1,1.08,1.08,11],["2026-07-17",0,0,4,1,1.29,1.29,0],["2026-07-17",0,5,2,1,7.02,7.02,4],["2026-07-17",0,20,0,1,1.58,1.58,20],["2026-07-17",0,3,1,1,2.49,2.49,2],["2026-07-17",0,15,6,1,1.27,1.27,15],["2026-07-17",0,21,11,2,4.56,2.28,21],["2026-07-17",0,11,1,1,1.12,1.12,11],["2026-07-17",0,23,1,1,0.96,0.96,23],["2026-07-17",0,4,5,1,6.95,6.95,3],["2026-07-17",0,17,11,1,1.48,1.48,18],["2026-07-25",0,20,0,2,3.4,1.7,20],["2026-07-25",0,11,1,1,1.15,1.15,11],["2026-07-25",0,5,2,1,7.5,7.5,4],["2026-07-25",0,15,6,1,1.28,1.28,15],["2026-07-25",0,4,5,2,12.64,6.32,3],["2026-07-25",0,3,1,2,5.29,2.65,2],["2026-08-01",0,4,5,1,6.7,6.7,3],["2026-08-01",0,6,1,1,2.82,2.82,6],["2026-08-01",0,11,1,1,1.16,1.16,11],["2026-08-01",0,15,6,2,2.53,1.26,15],["2026-08-01",0,17,11,2,2.95,1.48,18],["2026-08-01",0,14,11,2,3.95,1.98,14],["2026-08-01",0,0,4,1,1.37,1.37,0],["2026-08-01",0,21,11,2,4.28,2.14,21],["2026-08-01",1,10,1,1,17.49,17.49,10],["2026-08-01",1,7,11,1,1.99,1.99,7],["2026-08-01",1,1,7,1,15.49,15.49,1],["2026-08-01",1,16,7,1,4.49,4.49,17],["2026-08-01",1,18,9,1,1.89,1.89,12],["2026-08-01",1,2,2,1,6.49,6.49,5],["2026-08-01",1,8,3,1,3.79,3.79,8],["2026-08-01",1,9,10,1,2.49,2.49,9],["2026-08-01",1,22,7,1,3.99,3.99,22],["2026-08-07",0,6,1,1,2.8,2.8,6],["2026-08-07",0,23,1,1,0.87,0.87,23],["2026-08-07",0,0,4,1,1.28,1.28,0],["2026-08-07",0,5,2,2,15.03,7.51,4],["2026-08-07",0,17,11,2,3.15,1.57,18],["2026-08-07",0,14,11,2,4.22,2.11,14],["2026-08-07",0,11,1,1,1.17,1.17,11],["2026-08-07",0,4,5,1,6.3,6.3,3],["2026-08-07",0,19,8,1,2.64,2.64,19],["2026-08-07",0,20,0,1,1.65,1.65,20],["2026-08-07",1,8,3,1,3.79,3.79,8],["2026-08-07",1,18,9,1,1.89,1.89,12],["2026-08-07",1,16,7,1,4.49,4.49,17],["2026-08-07",1,7,11,1,1.99,1.99,7],["2026-08-07",1,9,10,1,2.49,2.49,9],["2026-08-07",1,1,7,1,15.49,15.49,1],["2026-08-07",1,22,7,1,3.99,3.99,22],["2026-08-07",1,10,1,1,17.49,17.49,10],["2026-08-13",0,20,0,1,1.57,1.57,20],["2026-08-13",0,6,1,2,5.95,2.98,6],["2026-08-13",0,14,11,1,1.99,1.99,14],["2026-08-13",0,11,1,1,1.08,1.08,11],["2026-08-13",0,12,2,2,6.13,3.06,13],["2026-08-13",0,19,8,2,4.93,2.46,19],["2026-08-19",0,12,2,1,3.09,3.09,13],["2026-08-19",0,23,1,1,0.89,0.89,23],["2026-08-19",0,14,11,1,1.97,1.97,14],["2026-08-19",0,21,11,1,2.18,2.18,21],["2026-08-19",0,19,8,1,2.46,2.46,19],["2026-08-19",0,6,1,1,2.81,2.81,6],["2026-08-19",0,17,11,2,2.97,1.49,18],["2026-08-19",0,4,5,1,6.66,6.66,3],["2026-08-25",0,15,6,1,1.26,1.26,15],["2026-08-25",0,6,1,1,2.78,2.78,6],["2026-08-25",0,14,11,1,1.97,1.97,14],["2026-08-25",0,12,2,1,3.21,3.21,13],["2026-08-25",0,11,1,1,1.12,1.12,11],["2026-08-25",0,3,1,1,2.54,2.54,2],["2026-08-25",0,23,1,1,0.94,0.94,23],["2026-08-25",0,21,11,1,2.16,2.16,21],["2026-08-25",0,19,8,1,2.47,2.47,19],["2026-08-25",0,20,0,1,1.6,1.6,20],["2026-08-31",0,17,11,1,1.51,1.51,18],["2026-08-31",0,11,1,1,1.08,1.08,11],["2026-08-31",0,23,1,1,0.87,0.87,23],["2026-08-31",0,14,11,1,2.1,2.1,14],["2026-08-31",0,21,11,2,4.3,2.15,21],["2026-08-31",0,15,6,1,1.36,1.36,15],["2026-09-08",0,4,5,1,6.59,6.59,3],["2026-09-08",0,14,11,1,2.0,2.0,14],["2026-09-08",0,19,8,1,2.53,2.53,19],["2026-09-08",0,6,1,1,2.97,2.97,6],["2026-09-08",0,3,1,1,2.59,2.59,2],["2026-09-08",0,20,0,2,3.34,1.67,20],["2026-09-08",0,17,11,1,1.6,1.6,18],["2026-09-08",0,21,11,2,4.7,2.35,21],["2026-09-08",0,23,1,2,1.75,0.88,23],["2026-09-14",0,23,1,1,0.93,0.93,23],["2026-09-14",0,0,4,2,2.55,1.27,0],["2026-09-14",0,12,2,1,3.14,3.14,13],["2026-09-14",0,4,5,1,6.4,6.4,3],["2026-09-14",0,14,11,1,1.97,1.97,14],["2026-09-14",0,11,1,1,1.17,1.17,11],["2026-09-14",0,19,8,1,2.52,2.52,19],["2026-09-14",0,17,11,1,1.49,1.49,18],["2026-09-20",0,0,4,1,1.35,1.35,0],["2026-09-20",0,11,1,1,1.16,1.16,11],["2026-09-20",0,23,1,1,0.92,0.92,23],["2026-09-20",0,14,11,1,2.02,2.02,14],["2026-09-20",0,20,0,1,1.61,1.61,20],["2026-09-20",0,6,1,1,2.75,2.75,6],["2026-09-20",0,4,5,1,6.32,6.32,3],["2026-09-20",0,3,1,1,2.6,2.6,2],["2026-09-27",0,20,0,2,3.19,1.59,20],["2026-09-27",0,23,1,1,0.9,0.9,23],["2026-09-27",0,12,2,1,3.05,3.05,13],["2026-09-27",0,19,8,2,4.93,2.46,19],["2026-09-27",0,17,11,1,1.55,1.55,18],["2026-10-04",0,21,11,1,2.17,2.17,21],["2026-10-04",0,12,2,2,6.04,3.02,13],["2026-10-04",0,23,1,2,1.83,0.92,23],["2026-10-04",0,15,6,1,1.26,1.26,15],["2026-10-04",0,4,5,1,6.35,6.35,3],["2026-10-04",0,14,11,1,2.1,2.1,14],["2026-10-04",0,20,0,1,1.55,1.55,20],["2026-10-04",0,11,1,2,2.27,1.14,11],["2026-10-04",1,1,7,1,15.49,15.49,1],["2026-10-04",1,22,7,1,3.99,3.99,22],["2026-10-04",1,2,2,1,6.49,6.49,5],["2026-10-04",1,18,9,1,1.89,1.89,12],["2026-10-04",1,7,11,1,1.99,1.99,7],["2026-10-04",1,10,1,1,17.49,17.49,10],["2026-10-04",1,13,1,1,11.89,11.89,16],["2026-10-10",0,15,6,2,2.54,1.27,15],["2026-10-10",0,5,2,2,13.88,6.94,4],["2026-10-10",0,21,11,1,2.28,2.28,21],["2026-10-10",0,6,1,1,2.8,2.8,6],["2026-10-10",0,0,4,1,1.29,1.29,0],["2026-10-10",0,17,11,2,2.94,1.47,18],["2026-10-10",0,4,5,1,6.78,6.78,3],["2026-10-10",0,12,2,2,5.91,2.96,13],["2026-10-10",0,19,8,1,2.45,2.45,19],["2026-10-10",0,20,0,1,1.65,1.65,20],["2026-10-17",0,12,2,1,3.09,3.09,13],["2026-10-17",0,19,8,1,2.51,2.51,19],["2026-10-17",0,15,6,1,1.31,1.31,15],["2026-10-17",0,23,1,1,0.92,0.92,23],["2026-10-17",0,6,1,1,2.8,2.8,6],["2026-10-17",0,17,11,1,1.5,1.5,18],["2026-10-17",0,20,0,1,1.67,1.67,20],["2026-10-17",0,0,4,1,1.29,1.29,0],["2026-10-17",0,4,5,1,6.74,6.74,3],["2026-10-17",0,3,1,2,5.06,2.53,2],["2026-10-17",0,21,11,1,2.35,2.35,21],["2026-10-23",0,21,11,1,2.21,2.21,21],["2026-10-23",0,23,1,1,0.92,0.92,23],["2026-10-23",0,14,11,2,4.12,2.06,14],["2026-10-23",0,11,1,1,1.08,1.08,11],["2026-10-23",0,5,2,2,13.8,6.9,4],["2026-10-23",0,15,6,1,1.38,1.38,15],["2026-10-23",0,19,8,1,2.61,2.61,19],["2026-10-23",0,17,11,2,2.92,1.46,18],["2026-10-31",0,3,1,1,2.59,2.59,2],["2026-10-31",0,14,11,1,2.06,2.06,14],["2026-10-31",0,17,11,2,3.09,1.54,18],["2026-10-31",0,20,0,2,3.17,1.58,20],["2026-10-31",0,5,2,1,6.81,6.81,4],["2026-10-31",0,11,1,1,1.11,1.11,11],["2026-11-06",0,11,1,1,1.07,1.07,11],["2026-11-06",0,15,6,1,1.32,1.32,15],["2026-11-06",0,6,1,2,5.91,2.96,6],["2026-11-06",0,3,1,1,2.55,2.55,2],["2026-11-06",0,23,1,1,0.89,0.89,23],["2026-11-06",0,19,8,1,2.69,2.69,19],["2026-11-06",1,2,2,1,6.49,6.49,5],["2026-11-06",1,1,7,1,15.49,15.49,1],["2026-11-06",1,7,11,1,1.99,1.99,7],["2026-11-06",1,18,9,1,1.89,1.89,12],["2026-11-06",1,10,1,1,17.49,17.49,10],["2026-11-06",1,8,3,1,3.79,3.79,8],["2026-11-06",1,16,7,1,4.49,4.49,17],["2026-11-06",1,13,1,1,11.89,11.89,16],["2026-11-06",1,22,7,1,3.99,3.99,22],["2026-11-12",0,6,1,1,2.98,2.98,6],["2026-11-12",0,17,11,1,1.56,1.56,18],["2026-11-12",0,21,11,1,2.29,2.29,21],["2026-11-12",0,14,11,2,4.16,2.08,14],["2026-11-12",0,11,1,1,1.09,1.09,11],["2026-11-12",0,3,1,1,2.44,2.44,2],["2026-11-20",0,4,5,1,6.43,6.43,3],["2026-11-20",0,17,11,2,3.0,1.5,18],["2026-11-20",0,21,11,1,2.23,2.23,21],["2026-11-20",0,5,2,2,14.29,7.14,4],["2026-11-20",0,3,1,1,2.65,2.65,2],["2026-11-27",0,21,11,1,2.16,2.16,21],["2026-11-27",0,23,1,1,0.9,0.9,23],["2026-11-27",0,17,11,1,1.56,1.56,18],["2026-11-27",0,3,1,1,2.43,2.43,2],["2026-11-27",0,20,0,1,1.66,1.66,20],["2026-11-27",0,6,1,1,2.73,2.73,6],["2026-11-27",0,4,5,1,6.44,6.44,3],["2026-11-27",0,19,8,1,2.66,2.66,19],["2026-11-27",0,11,1,2,2.14,1.07,11],["2026-11-27",0,0,4,1,1.29,1.29,0],["2026-12-03",0,3,1,2,4.89,2.44,2],["2026-12-03",0,15,6,1,1.36,1.36,15],["2026-12-03",0,14,11,1,1.99,1.99,14],["2026-12-03",0,6,1,1,2.84,2.84,6],["2026-12-03",0,17,11,1,1.5,1.5,18],["2026-12-03",1,1,7,1,15.49,15.49,1],["2026-12-03",1,8,3,1,3.79,3.79,8],["2026-12-03",1,2,2,1,6.49,6.49,5],["2026-12-03",1,7,11,1,1.99,1.99,7],["2026-12-03",1,9,10,1,2.49,2.49,9],["2026-12-03",1,18,9,1,1.89,1.89,12],["2026-12-03",1,10,1,1,17.49,17.49,10],["2026-12-03",1,22,7,1,3.99,3.99,22]]};
+const CONFIG = {"title": "Grocery Spend Dashboard", "start": "2026-01-01", "end": "2026-12-10", "eyebrow": "From email receipts · 1 Jan – 10 Dec 2026", "headline_before": "Your grocery year:", "headline_after": "at two stores", "subtitle": "Every receipt in your inbox for the period, added up and broken down item by item.", "caption_month": "Stacked by store. Corner Market is the weekly shop; Spice Bazaar is a monthly stock-up.", "caption_scatter": "One dot per receipt. Spice Bazaar baskets are bigger but less frequent.", "items_source": "Item lines come from the receipt attachments and order emails.", "insight3": {"label": "Watch out", "big": "Prices up", "text": "Several Corner Market staples cost more in the second half of the year."}, "footer_html": "Sources: receipt emails from each store. This file is a demo built from synthetic data.", "stores": [{"name": "Corner Market", "short": "Corner", "color": "#ff5a5f"}, {"name": "Spice Bazaar", "short": "Bazaar", "color": "#ffb347"}], "price_watch": [["Ghee 1kg", "Ghee 1 kg", "Spice Bazaar"], ["FREE RANGE EGGS 10", "Eggs (10)", "Corner Market"], ["Basmati Rice 5kg", "Basmati rice 5 kg", "Spice Bazaar"], ["CHICKEN BREAST", "Chicken breast", "Corner Market"]]};
+const STORES = CONFIG.stores.map(s=>s.name);
+const COLORS = Object.fromEntries(CONFIG.stores.map(s=>[s.name,s.color]));
+const SHORT = s=>(CONFIG.stores.find(x=>x.name===s)||{}).short||s;
+(function applyConfig(){
+  const set=(id,v,html)=>{const e=document.getElementById(id);if(e&&v!=null)e[html?'innerHTML':'textContent']=v;};
+  document.title=CONFIG.title; set('cfg-eyebrow',CONFIG.eyebrow); set('cfg-h1a',CONFIG.headline_before); set('cfg-h1b',CONFIG.headline_after);
+  set('cfg-sub',CONFIG.subtitle); set('cfg-cap-month',CONFIG.caption_month); set('cfg-cap-scatter',CONFIG.caption_scatter);
+  set('cfg-items-src',CONFIG.items_source); set('cfg-footer',CONFIG.footer_html,true);
+  const i3=CONFIG.insight3||{}; set('cfg-i3l',i3.label); set('cfg-i3b',i3.big); set('cfg-i3t',i3.text);
+  const box=document.getElementById('store-chips');
+  CONFIG.stores.forEach(s=>{const b=document.createElement('button');b.className='chip';b.dataset.s=s.name;b.innerHTML=`<span class="sw" style="background:${s.color}"></span>${s.name}`;box.appendChild(b);});
+  const root=document.documentElement.style; if(CONFIG.stores[0])root.setProperty('--rewe',CONFIG.stores[0].color); if(CONFIG.stores[1])root.setProperty('--is',CONFIG.stores[1].color);
+})();
+const eur = (v,d=2)=>'€'+v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur0 = v=>eur(v,0);
+const MONTHS = (()=>{const out=[];let [y,m]=CONFIG.start.slice(0,7).split('-').map(Number);const [ey,em]=CONFIG.end.slice(0,7).split('-').map(Number);while(y<ey||(y===ey&&m<=em)){out.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++;}}return out;})();
+const mLabel = k=>new Date(k+'-01T00:00:00').toLocaleString('en-GB',{month:'short',year:'2-digit'});
+
+Chart.defaults.color='#9a9ab0';
+Chart.defaults.font.family='Inter,-apple-system,Segoe UI,Roboto,sans-serif';
+Chart.defaults.borderColor='#22223a';
+Chart.defaults.plugins.tooltip.backgroundColor='#1b1b29';
+Chart.defaults.plugins.tooltip.borderColor='#33334a';
+Chart.defaults.plugins.tooltip.borderWidth=1;
+Chart.defaults.plugins.tooltip.padding=10;
+
+const state={store:'all',from:MONTHS[0],to:MONTHS[MONTHS.length-1],sort:{k:'d',dir:-1}};
+
+// hero (always full-year)
+(function hero(){
+  const t=DATA.reduce((s,r)=>s+r.a,0);
+  document.getElementById('hero-total').textContent=eur0(t);
+  document.getElementById('h-trips').textContent=DATA.length;
+  const _days=(new Date(CONFIG.end)-new Date(CONFIG.start))/86400000+1;
+  document.getElementById('h-month').textContent=eur0(t/(_days/30.44));
+  document.getElementById('h-week').textContent=eur0(t/(_days/7));
+  setTimeout(()=>{document.getElementById('h-items').textContent=new Set(ITEMS.names).size;},0);
+})();
+
+// selects
+const fromSel=document.getElementById('from'),toSel=document.getElementById('to');
+MONTHS.forEach(m=>{fromSel.add(new Option(mLabel(m),m));toSel.add(new Option(mLabel(m),m));});
+fromSel.value=state.from;toSel.value=state.to;
+fromSel.onchange=()=>{state.from=fromSel.value;if(state.from>state.to){state.to=state.from;toSel.value=state.to;}render();};
+toSel.onchange=()=>{state.to=toSel.value;if(state.to<state.from){state.from=state.to;fromSel.value=state.from;}render();};
+document.querySelectorAll('#store-chips .chip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#store-chips .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.store=b.dataset.s;render();});
+
+const inRange=r=>{const m=r.d.slice(0,7);return m>=state.from&&m<=state.to;};
+const rows=()=>DATA.filter(r=>inRange(r)&&(state.store==='all'||r.s===state.store));
+const activeStores=()=>state.store==='all'?STORES:[state.store];
+
+// charts
+const monthChart=new Chart(document.getElementById('c-month'),{type:'bar',data:{labels:[],datasets:STORES.map(s=>({label:s,data:[],backgroundColor:COLORS[s],borderRadius:6,borderSkipped:false,stack:'a',maxBarThickness:38}))},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,padding:16}},
+      tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${eur(c.parsed.y)}`,footer:it=>'Total: '+eur(it.reduce((s,i)=>s+i.parsed.y,0))}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>'€'+v}}}}});
+
+const scatterChart=new Chart(document.getElementById('c-scatter'),{type:'scatter',data:{datasets:STORES.map(s=>({label:s,data:[],backgroundColor:COLORS[s]+'cc',borderColor:COLORS[s],pointRadius:5,pointHoverRadius:8}))},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:300},
+    plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,padding:16}},
+      tooltip:{callbacks:{label:c=>`${c.dataset.label} · ${new Date(c.parsed.x).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}: ${eur(c.parsed.y)}`}}},
+    scales:{x:{type:'linear',ticks:{callback:v=>new Date(v).toLocaleString('en-GB',{month:'short'}),maxTicksLimit:8},grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>'€'+v}}}}});
+
+const cumChart=new Chart(document.getElementById('c-cum'),{type:'line',data:{labels:[],datasets:STORES.map(s=>({label:s,data:[],borderColor:COLORS[s],backgroundColor:COLORS[s]+'22',fill:true,tension:.3,pointRadius:0,borderWidth:2.5}))},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,padding:16}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${eur(c.parsed.y)}`}}},
+    scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>'€'+v}}}}});
+
+function render(){
+  const R=rows();
+  const months=MONTHS.filter(m=>m>=state.from&&m<=state.to);
+  const total=R.reduce((s,r)=>s+r.a,0);
+  // months actually covered, clipped to the data window (11 Dec 2025 - 10 Dec 2026)
+  const start=new Date(Math.max(new Date(state.from+'-01'),new Date(CONFIG.start)));
+  const [ty,tm]=state.to.split('-').map(Number);
+  const end=new Date(Math.min(new Date(ty,tm,1),new Date(new Date(CONFIG.end).getTime()+86400000)));
+  const nM=Math.max(1,Math.round((end-start)/86400000/30.44*10)/10);
+  // KPIs
+  document.getElementById('k-total').textContent=eur(total);
+  document.getElementById('k-total-s').textContent=`${eur0(total/nM)} per month over ${nM.toLocaleString('en-GB')} months`;
+  document.getElementById('k-n').textContent=R.length;
+  document.getElementById('k-n-s').textContent=activeStores().map(s=>`${SHORT(s)} ${R.filter(r=>r.s===s).length}`).join(' · ');
+  document.getElementById('k-avg').textContent=R.length?eur(total/R.length):'–';
+  document.getElementById('k-avg-s').textContent=activeStores().map(s=>{const x=R.filter(r=>r.s===s);return x.length?`${SHORT(s)} ${eur0(x.reduce((a,b)=>a+b.a,0)/x.length)}`:null}).filter(Boolean).join(' · ');
+  const mx=R.reduce((m,r)=>!m||r.a>m.a?r:m,null);
+  document.getElementById('k-max').textContent=mx?eur(mx.a):'–';
+  document.getElementById('k-max-s').textContent=mx?`${mx.s} · ${new Date(mx.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`:'';
+
+  // monthly
+  monthChart.data.labels=months.map(mLabel);
+  STORES.forEach((s,i)=>{const ds=monthChart.data.datasets[i];ds.hidden=!activeStores().includes(s);
+    ds.data=months.map(m=>+R.filter(r=>r.s===s&&r.d.startsWith(m)).reduce((a,b)=>a+b.a,0).toFixed(2));});
+  monthChart.update();
+
+  // scatter
+  STORES.forEach((s,i)=>{const ds=scatterChart.data.datasets[i];ds.hidden=!activeStores().includes(s);
+    ds.data=R.filter(r=>r.s===s).map(r=>({x:new Date(r.d+'T12:00:00').getTime(),y:r.a}));});
+  scatterChart.update();
+
+  // cumulative
+  cumChart.data.labels=months.map(mLabel);
+  STORES.forEach((s,i)=>{const ds=cumChart.data.datasets[i];ds.hidden=!activeStores().includes(s);let c=0;
+    ds.data=months.map(m=>{c+=R.filter(r=>r.s===s&&r.d.startsWith(m)).reduce((a,b)=>a+b.a,0);return +c.toFixed(2);});});
+  cumChart.update();
+
+  // split bars
+  const all=DATA.filter(inRange);const allT=all.reduce((s,r)=>s+r.a,0);
+  document.getElementById('split').innerHTML=STORES.map(s=>{const x=all.filter(r=>r.s===s);const t=x.reduce((a,b)=>a+b.a,0);const pct=allT?t/allT*100:0;
+    const _sv=x.reduce((a,b)=>a+(b.disc||0),0);const extra=_sv>0?` · ${eur(_sv)} saved with discounts`:'';
+    return `<div class="split-row" style="opacity:${activeStores().includes(s)?1:.35}"><div class="top"><span class="tag"><span class="sw" style="background:${COLORS[s]}"></span>${s}</span><b>${eur(t)} · ${pct.toFixed(0)}%</b></div>
+    <div class="track"><div class="fill" style="width:${pct}%;background:${COLORS[s]}"></div></div>
+    <div class="split-meta">${x.length} purchases · avg ${x.length?eur(t/x.length):'–'}${extra}</div></div>`;}).join('')
+    +`<div class="split-meta" style="margin-top:6px">Combined: <b style="color:var(--text)">${eur(allT)}</b></div>`;
+
+  renderTable(R);
+}
+
+function renderTable(R){
+  const {k,dir}=state.sort;
+  const S=[...R].sort((a,b)=>(a[k]<b[k]?-1:a[k]>b[k]?1:0)*dir);
+  const cols=[['d','Date'],['s','Store'],['a','Amount','num'],['ref','Reference']];
+  const arrow=c=>c===k?(dir>0?' ▲':' ▼'):'';
+  const mailUrl=r=>/^[0-9a-f]{16}$/.test(r.ref)?`https://mail.google.com/mail/u/0/#all/${r.ref}`:`https://mail.google.com/mail/u/0/#search/${encodeURIComponent(r.ref)}`;
+  document.getElementById('tbl').innerHTML=`<thead><tr>${cols.map(c=>`<th class="${c[2]||''}" data-k="${c[0]}">${c[1]}${arrow(c[0])}</th>`).join('')}</tr></thead>
+  <tbody>${S.map(r=>`<tr><td>${new Date(r.d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}</td>
+    <td><span class="tag"><span class="sw" style="background:${COLORS[r.s]}"></span>${r.s}</span></td>
+    <td class="num">${eur(r.a)}</td><td><a class="mail" href="${mailUrl(r)}" target="_blank" rel="noopener">${r.ref&&/^[0-9a-f]{16}$/.test(r.ref)?'email':r.ref} ↗</a></td></tr>`).join('')}</tbody>`;
+  document.getElementById('tbl-cap').textContent=`${S.length} receipts · click a column to sort · ↗ opens the email in Gmail`;
+  document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;state.sort={k:kk,dir:state.sort.k===kk?-state.sort.dir:(kk==='a'?-1:1)};renderTable(rows());});
+}
+
+// ================= ITEM LEVEL =================
+const IT = ITEMS.rows.map(r=>({d:r[0],s:STORES[r[1]],f:ITEMS.fams[r[2]],c:ITEMS.cats[r[3]],q:r[4],p:r[5],u:r[6],n:ITEMS.names[r[7]]}));
+document.getElementById('it-lines').textContent=IT.length.toLocaleString('en-GB');
+document.getElementById('it-distinct').textContent=new Set(IT.map(r=>r.n)).size;
+const CATCOL={"Dairy, eggs & paneer":"#7cc4ff","Vegetables & herbs":"#3ddc97","Drinks, tea & coffee":"#8b7bff","Snacks, sweets & biscuits":"#ff8fd1","Frozen & ready meals":"#5fd4d4","Rice, dal, flour & grains":"#e8c468","Meat & poultry":"#ff7b54","Fruit":"#b5e48c"};
+state.cat=null; state.q=''; state.psort={k:'p',dir:-1};
+const itRows=()=>IT.filter(r=>{const m=r.d.slice(0,7);return m>=state.from&&m<=state.to&&(state.store==='all'||r.s===state.store);});
+
+const catChart=new Chart(document.getElementById('c-cat'),{type:'bar',data:{labels:[],datasets:STORES.map(s=>({label:s,data:[],backgroundColor:COLORS[s],borderRadius:5,borderSkipped:false,stack:'a',barThickness:16}))},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
+    onClick:(e,els)=>{if(!els.length)return;const c=catChart.data.labels[els[0].index];state.cat=state.cat===c?null:c;renderProducts();},
+    onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default';},
+    plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,padding:16}},
+      tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${eur(c.parsed.x)}`,footer:it=>'Total: '+eur(it.reduce((s,i)=>s+i.parsed.x,0))}}},
+    scales:{x:{stacked:true,beginAtZero:true,ticks:{callback:v=>'€'+v}},y:{stacked:true,grid:{display:false},ticks:{color:'#c9c9da'}}}}});
+
+const catMonthChart=new Chart(document.getElementById('c-catmonth'),{type:'bar',data:{labels:[],datasets:[]},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:12,font:{size:11}}},
+      tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(0)}% (${eur(c.dataset.raw[c.dataIndex])})`}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+
+function renderItems(){
+  const R=itRows();
+  // category totals
+  const cats={};R.forEach(r=>{cats[r.c]=cats[r.c]||Object.fromEntries(STORES.map(s=>[s,0]));cats[r.c][r.s]+=r.p;});
+  const order=Object.keys(cats).filter(c=>c!=='Bottle deposit'&&c!=='Other').sort((a,b)=>STORES.reduce((x,s)=>x+cats[b][s]-cats[a][s],0));
+  catChart.data.labels=order;
+  STORES.forEach((s,i)=>{const ds=catChart.data.datasets[i];ds.hidden=!activeStores().includes(s);ds.data=order.map(c=>+cats[c][s].toFixed(2));});
+  catChart.update();
+  const tot=R.reduce((a,b)=>a+b.p,0);
+  if(order.length){const c0=order[0],v=STORES.reduce((x,s)=>x+cats[c0][s],0);
+    document.getElementById('ins-cat').textContent=c0.split(',')[0];
+    document.getElementById('ins-cat-s').textContent=`${eur(v)}, or ${(v/tot*100).toFixed(0)}% of the selected spend. Next: ${order.slice(1,3).map(c=>c.toLowerCase()).join(' and ')}.`;}
+  // top family
+  const fam={};R.filter(r=>r.c!=='Bottle deposit').forEach(r=>{fam[r.f]=fam[r.f]||{p:0,d:new Set()};fam[r.f].p+=r.p;fam[r.f].d.add(r.d+r.s);});
+  const tf=Object.entries(fam).sort((a,b)=>b[1].p-a[1].p)[0];
+  if(tf){document.getElementById('ins-top').textContent=tf[0];document.getElementById('ins-top-s').textContent=`${eur(tf[1].p)} across ${tf[1].d.size} shops, about ${eur(tf[1].p/tf[1].d.size)} each time.`;}
+  // category mix by month (top 6 overall in range)
+  const months=MONTHS.filter(m=>m>=state.from&&m<=state.to);
+  const top6=order.slice(0,6);
+  catMonthChart.data.labels=months.map(mLabel);
+  catMonthChart.data.datasets=[...top6,'Everything else'].map(c=>{
+    const raw=months.map(m=>R.filter(r=>r.d.startsWith(m)&&(c==='Everything else'?!top6.includes(r.c):r.c===c)).reduce((a,b)=>a+b.p,0));
+    const mt=months.map(m=>R.filter(r=>r.d.startsWith(m)).reduce((a,b)=>a+b.p,0));
+    return {label:c,raw,data:raw.map((v,i)=>mt[i]?v/mt[i]*100:0),backgroundColor:CATCOL[c]||'#4a4a63',stack:'a',borderWidth:0};});
+  catMonthChart.update();
+  renderProducts();
+}
+
+function renderProducts(){
+  const R=itRows().filter(r=>r.c!=='Bottle deposit'&&(!state.cat||r.c===state.cat));
+  const q=state.q.toLowerCase();
+  const g={};
+  R.forEach(r=>{const k=r.f;g[k]=g[k]||{f:k,c:r.c,p:0,u:0,shops:new Set(),st:new Set(),names:new Set()};const o=g[k];o.p+=r.p;o.u+=r.q;o.shops.add(r.d+r.s);o.st.add(r.s);o.names.add(r.n);});
+  let L=Object.values(g).filter(o=>!q||o.f.toLowerCase().includes(q)||[...o.names].some(n=>n.toLowerCase().includes(q)));
+  L.forEach(o=>{o.t=o.shops.size;o.avg=o.p/o.u;});
+  const {k,dir}=state.psort;L.sort((a,b)=>(a[k]<b[k]?-1:a[k]>b[k]?1:0)*dir);
+  const maxP=Math.max(...L.map(o=>o.p),1);
+  const cols=[['f','Product'],['c','Category'],['p','Spend','num'],['t','Times bought','num'],['u','Units','num'],['avg','Avg / unit','num'],['st','Store']];
+  const arrow=c=>c===k?(dir>0?' ▲':' ▼'):'';
+  document.getElementById('ptbl').innerHTML=`<thead><tr>${cols.map(c=>`<th class="${c[2]||''}" data-k="${c[0]}">${c[1]}${arrow(c[0])}</th>`).join('')}</tr></thead><tbody>${
+    L.slice(0,200).map(o=>{const col=o.st.size>1?'linear-gradient(90deg,var(--rewe),var(--is))':COLORS[[...o.st][0]];
+    return `<tr title="${[...o.names].join(' · ').replace(/"/g,'')}"><td><b>${o.f}</b>${o.names.size>1?` <span class="muted-s">(${o.names.size} variants)</span>`:''}</td><td class="muted-s">${o.c}</td>
+    <td class="num"><div class="bar-cell" style="justify-content:flex-end"><span class="mini" style="width:${Math.max(4,o.p/maxP*90)}px;background:${col}"></span>${eur(o.p)}</div></td>
+    <td class="num">${o.t}</td><td class="num">${o.u}</td><td class="num">${eur(o.avg)}</td>
+    <td>${[...o.st].map(s=>`<span class="tag" style="margin-right:8px"><span class="sw" style="background:${COLORS[s]}"></span>${SHORT(s)}</span>`).join('')}</td></tr>`;}).join('')}</tbody>`;
+  document.querySelectorAll('#ptbl th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;state.psort={k:kk,dir:state.psort.k===kk?-state.psort.dir:(['f','c','st'].includes(kk)?1:-1)};renderProducts();});
+  document.getElementById('cat-pill').innerHTML=`<b>${L.length}</b> products${state.cat?` in <b>${state.cat}</b>`:''} · <b>${eur(L.reduce((a,b)=>a+b.p,0))}</b>`;
+  document.getElementById('cat-clear').style.display=state.cat?'inline-block':'none';
+}
+document.getElementById('q').oninput=e=>{state.q=e.target.value;renderProducts();};
+document.getElementById('cat-clear').onclick=()=>{state.cat=null;renderProducts();};
+
+// price watch (static: full period)
+(function priceWatch(){
+  const W=CONFIG.price_watch||[];
+  const box=document.getElementById('watch');
+  W.forEach(([name,label,s],i)=>{
+    const pts=IT.filter(r=>r.n===name).sort((a,b)=>a.d<b.d?-1:1);if(!pts.length)return;
+    const first=pts[0].u,last=pts[pts.length-1].u,ch=(last-first)/first*100;
+    const cls=Math.abs(ch)<0.5?'flat':ch>0?'up':'down';
+    const el=document.createElement('div');el.className='card';
+    el.innerHTML=`<div class="muted-s"><span class="tag"><span class="sw" style="background:${COLORS[s]}"></span>${label}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span style="font-size:22px;font-weight:800">${eur(last)}</span>
+      <span class="chg ${cls}">${cls==='flat'?'no change':(ch>0?'▲ ':'▼ ')+Math.abs(ch).toFixed(0)+'%'}</span></div>
+      <div class="muted-s">from ${eur(first)} · ${pts.length} buys</div><div class="chart"><canvas id="w${i}"></canvas></div>`;
+    box.appendChild(el);
+    new Chart(document.getElementById('w'+i),{type:'line',data:{labels:pts.map(p=>p.d),datasets:[{data:pts.map(p=>p.u),borderColor:COLORS[s],backgroundColor:COLORS[s]+'22',fill:true,stepped:true,pointRadius:2.5,borderWidth:2}]},
+      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>new Date(it[0].label).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),label:c=>eur(c.parsed.y)}}},
+        scales:{x:{display:false},y:{display:true,grid:{display:false},ticks:{maxTicksLimit:3,callback:v=>'€'+v.toFixed(2),font:{size:10}},suggestedMin:Math.min(...pts.map(p=>p.u))*0.9,suggestedMax:Math.max(...pts.map(p=>p.u))*1.05}}}});
+  });
+})();
+
+const _render=render;render=function(){_render();renderItems();};
+render();
+</script>
+</body>
+</html>

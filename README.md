@@ -1,0 +1,51 @@
+# build-dashboard-pro: a Claude skill that turns receipts into a spend dashboard
+
+A Claude skill that turns email receipts (REWE eBons, Shopify order confirmations and others) into a **single-file HTML dashboard**:
+- **Overview**: KPIs, monthly spend by store, and every purchase plotted over time.
+- **Items**: spend by category, a price watch for staples, and a searchable, sortable product table.
+
+![Demo dashboard built from synthetic data](examples/screenshot.png)
+
+## Download
+
+Get **`build-dashboard-pro.skill`** (a zip file) from the [latest release](../../releases/latest).
+
+## Install
+
+- **Claude apps (claude.ai / desktop)**: add `build-dashboard-pro.skill` as a custom skill in Claude's Skills settings, if your plan or organization allows custom skills.
+- **Claude Code**: unzip it into your skills folder:
+  ```bash
+  unzip build-dashboard-pro.skill -d ~/.claude/skills/
+  ```
+
+Then ask Claude something like:
+> Search my Gmail for REWE and <shop> receipts from the last 12 months and build an item-level spend dashboard.
+
+## Use the scripts without Claude
+
+```bash
+# 1. REWE eBon PDFs to item lines (needs poppler's pdftotext)
+python scripts/parse_rewe_ebon.py pdfs/ --items rewe_items.csv --receipts rewe_receipts.csv
+
+# 2. Shopify order emails (plain-text bodies saved as YYYY-MM-DD_<order>.txt) to item lines
+python scripts/parse_shopify_order.py bodies/ --store "My Shop" --items shop_items.csv --receipts shop_receipts.csv
+
+# 3. Merge the CSVs, copy assets/config.example.json, then build
+python scripts/build_dashboard.py --receipts receipts.csv --items items.csv --config config.json --out Spend_Dashboard.html
+```
+
+Try the demo:
+```bash
+python scripts/build_dashboard.py --receipts examples/receipts.csv --items examples/items.csv \
+  --config examples/config.json --out demo.html
+```
+
+## Notes
+
+- **Requirements**: Python 3.9+, with no third-party packages for the scripts. `pdftotext` is needed for REWE PDFs only.
+- **Internet**: the dashboard loads Chart.js 4.5.1 from jsDelivr, with an SRI hash, so it needs internet access the first time it opens.
+- **Categories** come from keyword rules (German, English and Indian grocery names) in `scripts/categorize.py`. Extend them for your shops.
+- **Privacy**: everything runs locally. The repo contains only synthetic example data.
+
+## License
+MIT

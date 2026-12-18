@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build Dashboard Pro: documentation</title>
+<style>
+:root{--a:#FF5A5F;--b:#8B7BFF;--fg:#1b1d24;--mut:#5b6170;--line:#e3e6ee;--bg:#f6f7fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+a{color:var(--a)}header{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;padding:56px 24px 48px}
+.w{max-width:960px;margin:0 auto}header .w{display:flex;gap:28px;align-items:center}
+header img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1{margin:0 0 6px;font-size:clamp(28px,4vw,42px);letter-spacing:-.02em}header p{margin:0;opacity:.92;font-size:18px;max-width:640px}
+.meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}.meta span,.meta a{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 12px;font-size:13px;color:#fff;text-decoration:none}
+main{padding:8px 24px 64px}section{margin-top:40px}h2{font-size:22px;margin:0 0 14px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;border-top:4px solid var(--a)}.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:var(--mut);font-size:14.5px}
+ol,ul{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 40px;margin:0}li{margin:4px 0}
+.chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;margin:0 8px 8px 0;font-size:14px}
+.note{background:#fff8e6;border:1px solid #f3d58a;border-radius:14px;padding:14px 18px}
+code,pre{background:#eef0f6;border-radius:6px;padding:1px 6px;font-size:.92em}pre{padding:12px 14px;overflow:auto}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:24px}
+</style></head><body>
+<header><div class="w"><img src="../assets/icon.png" alt=""><div><h1>Build Dashboard Pro</h1><p>Striking HTML dashboards from Gmail receipts, with an event-page look and verified totals.</p>
+<div class="meta"><span>Plugin · 1 skill</span><span>v2.0.0</span><span>by Jai Kushwaha</span><a href="https://github.com/jaikushwaha7/build-dashboard-pro">GitHub</a></div></div></div></header>
+<main class="w">
+<section><h2>What it does</h2><p>Turns receipts sitting in your inbox (REWE eBons, Shopify order confirmations and others) into a single-file HTML spend dashboard, down to item level. Parsers extract item lines with sum checks, a builder fills a dark event-style template, and the result shows KPIs, monthly spend by store, every purchase over time, spend by category, a price watch for staples and a searchable product table. The scripts also run on their own, without Claude.</p></section>
+<section><h2>Benefits</h2><div class="grid"><div class="card"><h3>Spending insight from email you already have</h3><p>No bank export needed: receipts and order confirmations become a year of spend data.</p></div><div class="card"><h3>Down to item level</h3><p>See spend by category and watch staple prices over time, not just totals per shop.</p></div><div class="card"><h3>Numbers you can trust</h3><p>Parsers check item lines against each receipt total, and the builder checks items add up to receipts.</p></div><div class="card"><h3>Looks presentation-ready</h3><p>Dark hero with a headline number, chip filters and consistent store colours across every chart.</p></div><div class="card"><h3>Private by default</h3><p>Everything runs locally; the repository ships only synthetic demo data.</p></div><div class="card"><h3>Works without Claude</h3><p>The parsers and builder are plain Python scripts you can run yourself.</p></div></div></section>
+<section><h2>How it works</h2><ol><li>Scope: stores, period (default last 12 months) and the user&#x27;s time zone</li><li>Find the receipts in Gmail per sender and date window, excluding non-purchases</li><li>Extract item lines with the parsers (REWE eBon PDFs, Shopify order emails), each checked against the receipt total</li><li>Assign categories and product groups with keyword rules</li><li>Fill config.json and build the single-file dashboard with build_dashboard.py</li><li>Verify totals and look at the page</li><li>Deliver the HTML and CSVs with totals per store, period and caveats</li></ol></section>
+<section><h2>Say this to use it</h2><span class='chip'>Search my Gmail for REWE receipts from the last 12 months and build a spend dashboard</span><span class='chip'>Build an item-level grocery dashboard from my order emails</span><span class='chip'>How much did I spend per category this year?</span></section>
+<section><h2>Requirements</h2><ul><li>Gmail connector (or receipts saved locally)</li><li>Python 3.9+, no third-party packages; pdftotext for REWE PDFs only</li><li>Internet on first open of the dashboard (Chart.js from jsDelivr, with an SRI hash)</li></ul></section>
+<section><h2>Install</h2><ol><li>Download <a href="https://github.com/jaikushwaha7/build-dashboard-pro/raw/main/dist/build-dashboard-pro.plugin"><code>build-dashboard-pro.plugin</code></a> or the skill alone, <a href="https://github.com/jaikushwaha7/build-dashboard-pro/raw/main/dist/build-dashboard-pro.skill"><code>build-dashboard-pro.skill</code></a>.</li><li>Open <b>claude.ai/plugins</b>, select <b>Add › Upload plugin</b>, and choose the file.</li><li>Turn it on, then use it from <b>+ › Plugins</b> or the <code>/</code> menu.</li></ol>
+<p>Claude Code:</p><pre>/plugin install build-dashboard-pro --marketplace jaikushwaha7/build-dashboard-pro</pre></section>
+<section><h2>Privacy</h2><div class="note">No personal data inside; safe to share. Merchant examples (REWE, IndianSupermarkt) are only examples.</div></section>
+<section><h2>Testing</h2><p>Every release is validated against the plugin directory's rules and load-tested. See <a href="../TEST_REPORT.md">TEST_REPORT.md</a>.</p></section>
+</main><footer>Build Dashboard Pro · <a href="https://github.com/jaikushwaha7/build-dashboard-pro">jaikushwaha7/build-dashboard-pro</a> · MIT</footer></body></html>

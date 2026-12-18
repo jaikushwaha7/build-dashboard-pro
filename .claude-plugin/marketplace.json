@@ -10,9 +10,9 @@
   "plugins": [
     {
       "name": "build-dashboard-pro",
-      "source": "./",
+      "source": "./plugin",
       "description": "Striking HTML dashboards from Gmail receipts, with an event-page look and verified totals.",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "author": {
         "name": "Jai Kushwaha"
       },

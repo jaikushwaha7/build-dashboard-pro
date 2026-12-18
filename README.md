@@ -80,9 +80,11 @@ python scripts/build_dashboard.py --receipts examples/receipts.csv --items examp
 ## License
 MIT
 
-## What changed in v2.0.0
+## What changed in v2.1.0
 
-- Kept everything already in the repository; added the plugin manifest, marketplace file, icon, documentation, tests and the .plugin package
-- Version 2.0.0
+- Kept everything already in the repository
+- Added an instructions-only plugin in plugin/ (the Claude directory doesn't accept bundled scripts from publishers that aren't Verified), with data-format and dashboard specs so Claude can build without the scripts
+- The full skill with scripts remains downloadable as dist/build-dashboard-pro.skill
+- Plugin manifest, marketplace file, icon, documentation and tests added; version 2.1.0
 
 Full test results: [TEST_REPORT.md](TEST_REPORT.md) · Documentation page: [docs/documentation.html](docs/documentation.html)

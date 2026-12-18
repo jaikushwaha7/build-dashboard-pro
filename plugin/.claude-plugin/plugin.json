@@ -1,6 +1,6 @@
 {
   "name": "build-dashboard-pro",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Striking HTML dashboards from Gmail receipts, with an event-page look and verified totals.",
   "author": {
     "name": "Jai Kushwaha",
@@ -15,6 +15,5 @@
     "expenses",
     "chartjs",
     "data"
-  ],
-  "skills": "./"
+  ]
 }
